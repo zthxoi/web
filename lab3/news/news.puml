@@ -1,0 +1,46 @@
+@startuml
+
+interface INewsDB {
+
+    + saveNews(title, category, description, source): bool
+
+    + getNews(): array|false
+
+    + deleteNews(id): bool
+
+}
+
+
+class NewsDB {
+
+    + {static} DB_NAME: string = "news.db"
+
+    - _db: ?SQLite3
+
+    + __construct()
+
+    + __destruct()
+
+    # getDb(): ?SQLite3
+
+    + clearStr(data: string): string
+
+    + clearInt(data): int
+
+    + saveNews(title, category, description, source): bool
+
+    + getNews(): array|false
+
+    + deleteNews(id): bool
+
+}
+
+
+class SQLite3 <<built-in>>
+
+
+INewsDB <|.. NewsDB
+
+NewsDB *-- SQLite3
+
+@enduml

@@ -68,7 +68,7 @@ class NewsDB implements INewsDB, IteratorAggregate
                     ";
 
                     $sqlInsertCategory = "
-                        INSERT INTO category(id, name)
+                        INSERT INTO category_wrong(id, name)
                         SELECT 1 as id, 'Политика' as name
                         UNION SELECT 2 as id, 'Культура' as name
                         UNION SELECT 3 as id, 'Спорт' as name

@@ -94,6 +94,9 @@ class NewsDB implements INewsDB, IteratorAggregate
             }
 
             $this->getCategories();
+            if ($isNew) {
+                $this->createRss();
+            }
         } catch (PDOException $e) {
             $this->logPdoError($e);
             echo '<p class="error">Невозможно создать или открыть базу данных.</p>';

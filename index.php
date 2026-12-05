@@ -60,6 +60,14 @@ declare(strict_types=1);
                  <li><a href="lab5/news/news_rss.png">Диаграмма классов: NewsDB + DOMDocument</a></li>
              </ul>
          </li>
+        <li>
+             <strong>Лабораторная работа №6: PHP Data Objects</strong>
+             <ul>
+                 <li><a href="lab6/news/news.php">Новостная лента с генерацией RSS (news.php)</a></li>
+                 <li><a href="lab6/news/rss.xml">Сгенерированный RSS-файл (rss.xml)</a></li>
+                 <li><a href="lab6/news/news_rss.png">Диаграмма классов: NewsDB + DOMDocument</a></li>
+             </ul>
+         </li>
     </ul>
 </body>
 </html>

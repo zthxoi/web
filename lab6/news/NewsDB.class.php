@@ -6,7 +6,7 @@ require_once __DIR__ . '/INewsDB.class.php';
 
 /**
  * Класс для работы с новостной лентой на PDO и SQLite.
- * На этом этапе выполняется базовый переход с SQLite3 на PDO.
+ * Первичное создание базы данных выполняется в транзакции.
  */
 class NewsDB implements INewsDB, IteratorAggregate
 {
@@ -29,11 +29,15 @@ class NewsDB implements INewsDB, IteratorAggregate
     private array $items = [];
 
     /**
-     * Конструктор: открывает базу данных и при необходимости создаёт таблицы.
+     * Конструктор: открывает базу данных и при необходимости
+     * создаёт таблицы и заполняет категории в одной транзакции.
      */
     public function __construct()
     {
         $dbPath = __DIR__ . '/' . self::DB_NAME;
+
+        // Файл может существовать после неудачного создания БД, но иметь размер 0.
+        // В таком случае нужно повторить создание базы данных.
         $isNew = !file_exists($dbPath) || filesize($dbPath) === 0;
 
         try {
@@ -41,34 +45,52 @@ class NewsDB implements INewsDB, IteratorAggregate
             $this->_db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             if ($isNew) {
-                $sqlCreateMsgs = "
-                    CREATE TABLE msgs(
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        title TEXT,
-                        category INTEGER,
-                        description TEXT,
-                        source TEXT,
-                        datetime INTEGER
-                    )
-                ";
+                try {
+                    // Начинаем транзакцию перед созданием таблиц и заполнением category.
+                    $this->_db->beginTransaction();
 
-                $sqlCreateCategory = "
-                    CREATE TABLE category(
-                        id INTEGER,
-                        name TEXT
-                    )
-                ";
+                    $sqlCreateMsgs = "
+                        CREATE TABLE msgs(
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            title TEXT,
+                            category INTEGER,
+                            description TEXT,
+                            source TEXT,
+                            datetime INTEGER
+                        )
+                    ";
 
-                $sqlInsertCategory = "
-                    INSERT INTO category(id, name)
-                    SELECT 1 as id, 'Политика' as name
-                    UNION SELECT 2 as id, 'Культура' as name
-                    UNION SELECT 3 as id, 'Спорт' as name
-                ";
+                    $sqlCreateCategory = "
+                        CREATE TABLE category(
+                            id INTEGER,
+                            name TEXT
+                        )
+                    ";
 
-                $this->_db->exec($sqlCreateMsgs);
-                $this->_db->exec($sqlCreateCategory);
-                $this->_db->exec($sqlInsertCategory);
+                    $sqlInsertCategory = "
+                        INSERT INTO category(id, name)
+                        SELECT 1 as id, 'Политика' as name
+                        UNION SELECT 2 as id, 'Культура' as name
+                        UNION SELECT 3 as id, 'Спорт' as name
+                    ";
+
+                    $this->_db->exec($sqlCreateMsgs);
+                    $this->_db->exec($sqlCreateCategory);
+                    $this->_db->exec($sqlInsertCategory);
+
+                    // Все операции создания БД прошли успешно — фиксируем транзакцию.
+                    $this->_db->commit();
+                } catch (PDOException $e) {
+                    // При любой ошибке отменяем все изменения транзакции.
+                    if ($this->_db !== null && $this->_db->inTransaction()) {
+                        $this->_db->rollBack();
+                    }
+
+                    $this->logPdoError($e);
+                    echo '<p class="error">Невозможно создать базу данных.</p>';
+                    $this->_db = null;
+                    return;
+                }
             }
 
             $this->getCategories();
@@ -128,7 +150,7 @@ class NewsDB implements INewsDB, IteratorAggregate
     }
 
     /**
-     * Возвращает итератор по списку категорий новостей.
+     * Возвращает итератор по списку категорий.
      */
     public function getIterator(): ArrayIterator
     {
@@ -242,7 +264,6 @@ class NewsDB implements INewsDB, IteratorAggregate
                 return false;
             }
 
-            // После успешного удаления сразу пересоздаём RSS-файл.
             $this->createRss();
             return true;
         } catch (PDOException $e) {

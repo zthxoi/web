@@ -211,15 +211,35 @@ class NewsDB implements INewsDB, IteratorAggregate
     public function deleteNews($id): bool
     {
         $sql = "DELETE FROM msgs WHERE id = :id";
+
         $stmt = $this->_db->prepare($sql);
+
         if ($stmt === false) {
             return false;
         }
 
         $stmt->bindValue(':id', (int) $id, SQLITE3_INTEGER);
+
         $result = $stmt->execute();
 
-        return $result !== false && $this->_db->changes() > 0;
+        if ($result === false) {
+            return false;
+        }
+
+    // Запоминаем количество удалённых записей
+        $deletedRows = $this->_db->changes();
+
+        $result->finalize();
+
+    // Если ничего не удалилось — завершаем работу
+        if ($deletedRows === 0) {
+            return false;
+        }
+
+    // Обновляем RSS сразу после удаления новости
+        $this->createRss();
+
+        return true;
     }
 
     /**

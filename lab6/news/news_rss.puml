@@ -1,4 +1,7 @@
 @startuml
+
+' Диаграмма классов лабораторной работы №6 (PDO + транзакции + RSS)
+
 interface INewsDB {
     + saveNews(title, category, description, source): bool
     + getNews(): array|false
@@ -10,23 +13,48 @@ interface IteratorAggregate <<SPL>> {
 }
 
 class ArrayIterator <<SPL>>
-class SQLite3 <<built-in>>
-class DOMDocument <<built-in>>
+
+class PDO <<built-in>> {
+    + __construct(dsn: string)
+    + setAttribute(attribute: int, value: mixed): bool
+    + beginTransaction(): bool
+    + commit(): bool
+    + inTransaction(): bool
+    + rollBack(): bool
+    + exec(statement: string): int|false
+    + query(statement: string): PDOStatement|false
+    + quote(string: string): string|false
+    + errorCode(): ?string
+    + errorInfo(): array
+}
+
+class PDOStatement <<built-in>> {
+    + fetch(mode: int): mixed
+    + closeCursor(): bool
+}
+
+class PDOException <<built-in>>
+
+class DOMDocument <<built-in>> {
+    + save(filename: string): int|false
+}
 
 class NewsDB {
     + {static} DB_NAME: string = "news.db"
     + {static} RSS_NAME: string = "rss.xml"
     + {static} RSS_TITLE: string = "Последние новости"
     + {static} RSS_LINK: string
-    - _db: ?SQLite3
+    - _db: ?PDO
     - items: array
+
     + __construct()
     + __destruct()
+    - logPdoError(exception: PDOException): void
     - getCategories(): void
     + getIterator(): ArrayIterator
-    # getDb(): ?SQLite3
+    # getDb(): ?PDO
     + clearStr(data: string): string
-    + clearInt(data: int): int
+    + clearInt(data): int
     + saveNews(title, category, description, source): bool
     + getNews(): array|false
     + deleteNews(id): bool
@@ -35,7 +63,11 @@ class NewsDB {
 
 INewsDB <|.. NewsDB
 IteratorAggregate <|.. NewsDB
-NewsDB *-- SQLite3
+NewsDB --> PDO : connection and transactions
+NewsDB ..> PDOStatement : fetches query results
+NewsDB ..> PDOException : catches
 NewsDB ..> ArrayIterator : creates
-NewsDB ..> DOMDocument : uses
+NewsDB ..> DOMDocument : generates RSS
+PDO ..> PDOStatement : returns
+
 @enduml

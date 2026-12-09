@@ -68,6 +68,21 @@ declare(strict_types=1);
                  <li><a href="lab6/news/news_rss.png">Диаграмма классов</a></li>
              </ul>
          </li>
+        <li>
+            <strong>Лабораторная работа №7: Работа с GD</strong>
+            <ul>
+                <li>
+                    <a href="lab7/registration.php">
+                        Регистрация с проверкой CAPTCHA
+                    </a>
+                </li>
+        <li>
+            <a href="lab7/noise-picture.php">
+                Генерация изображения CAPTCHA
+            </a>
+        </li>
+    </ul>
+</li>
     </ul>
 </body>
 </html>

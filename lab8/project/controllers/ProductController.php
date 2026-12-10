@@ -2,73 +2,47 @@
 namespace Project\Controllers;
 
 use \Core\Controller;
+use \Project\Models\Product;
 
+/**
+ * Контроллер товаров. Получает данные через модель Product.
+ */
 class ProductController extends Controller
 {
-    public $products;
-
-    public function __construct()
-    {
-        $this->products = [
-            1 => [
-                'name' => 'product1',
-                'price' => 100,
-                'quantity' => 5,
-                'category' => 'category1',
-            ],
-            2 => [
-                'name' => 'product2',
-                'price' => 200,
-                'quantity' => 6,
-                'category' => 'category2',
-            ],
-            3 => [
-                'name' => 'product3',
-                'price' => 300,
-                'quantity' => 7,
-                'category' => 'category2',
-            ],
-            4 => [
-                'name' => 'product4',
-                'price' => 400,
-                'quantity' => 8,
-                'category' => 'category3',
-            ],
-            5 => [
-                'name' => 'product5',
-                'price' => 500,
-                'quantity' => 9,
-                'category' => 'category3',
-            ],
-        ];
-    }
-
-    /** Показывает выбранный продукт через представление. */
+    /** Показывает один товар по ID из адресной строки. */
     public function show($params = [])
     {
         $id = isset($params['n']) ? filter_var($params['n'], FILTER_VALIDATE_INT) : false;
 
-        if ($id === false || !isset($this->products[$id])) {
-            $this->title = 'Продукт не найден';
+        if ($id === false || $id < 1) {
+            $this->title = 'Товар не найден';
             return $this->render('product/notFound');
         }
 
-        $product = $this->products[$id];
-        $this->title = 'Продукт ' . $product['name'];
+        $product = (new Product())->getById($id);
+
+        if (!$product) {
+            $this->title = 'Товар не найден';
+            return $this->render('product/notFound');
+        }
+
+        $this->title = (string) $product['name'];
+        $total = (float) $product['price'] * (int) $product['quantity'];
 
         return $this->render('product/show', [
             'product' => $product,
-            'total' => $product['price'] * $product['quantity'],
+            'total' => $total,
         ]);
     }
 
-    /** Выводит все продукты в виде HTML-таблицы. */
+    /** Показывает все товары из таблицы products. */
     public function all($params = [])
     {
-        $this->title = 'Все продукты';
+        $this->title = 'Список всех товаров';
+        $products = (new Product())->getAll();
 
         return $this->render('product/all', [
-            'products' => $this->products,
+            'products' => $products,
         ]);
     }
 }

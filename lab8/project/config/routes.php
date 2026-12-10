@@ -12,15 +12,17 @@ return [
     new Route('/test/act2/', 'test', 'act2'),
     new Route('/test/act3/', 'test', 'act3'),
     new Route('/nums/:n1/:n2/:n3/', 'num', 'sum'),
-
-    // Специальные маршруты пользователей располагаются до параметрических.
     new Route('/user/all/', 'user', 'all'),
     new Route('/user/first/:n/', 'user', 'first'),
     new Route('/user/:id/:key/', 'user', 'info'),
     new Route('/user/:id/', 'user', 'show'),
 
-    // Этап III: продукты и страницы.
+    // Этап III: продукты и статические страницы.
     new Route('/products/all/', 'product', 'all'),
     new Route('/product/:n/', 'product', 'show'),
     new Route('/page/:id/', 'page', 'show'),
+
+    // Этап V, часть 1: проверка модели для таблицы page.
+    // Конкретный маршрут размещён перед параметрическим /page/:id/.
+    new Route('/page-model-test/', 'page', 'test'),
 ];

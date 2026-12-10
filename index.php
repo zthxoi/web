@@ -83,6 +83,15 @@ declare(strict_types=1);
         </li>
     </ul>
 </li>
+        <li>
+    <strong>Лабораторная работа №8: Использование MVC-фреймворка</strong>
+    <ul>
+        <li><a href="lab8/hello/">Проверка работы MVC-фреймворка</a></li>
+        <li><a href="lab8/user/all/">Список пользователей</a></li>
+        <li><a href="lab8/products/all/">Список продуктов из базы данных</a></li>
+        <li><a href="lab8/pages/">Список страниц из базы данных</a></li>
+    </ul>
+</li>
     </ul>
 </body>
 </html>

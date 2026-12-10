@@ -1,5 +1,5 @@
 <?php
 	define('DB_HOST', 'localhost');
-	define('DB_USER', '<login>_mvc');
-	define('DB_PASS', '******');
-	define('DB_NAME', '<login>_mvc');
+	define('DB_USER', 'zthxoi2_mvc');
+	define('DB_PASS', 'slamandra24!A');
+	define('DB_NAME', 'zthxoi2_mvc');

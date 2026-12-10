@@ -1,6 +1,6 @@
-
 RewriteEngine On
 RewriteBase /lab8/
 
-RewriteCond %{REQUEST_URI} !^/project/webroot/
-RewriteRule .+ index.php
+# Ресурсы из webroot должны отдаваться напрямую, без передачи в MVC-роутер.
+RewriteCond %{REQUEST_URI} !^/lab8/project/webroot/
+RewriteRule .+ index.php [L,QSA]

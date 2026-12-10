@@ -17,12 +17,14 @@ return [
     new Route('/user/:id/:key/', 'user', 'info'),
     new Route('/user/:id/', 'user', 'show'),
 
-    // Этап III: продукты и статические страницы.
+    // Этап III: продукты.
     new Route('/products/all/', 'product', 'all'),
     new Route('/product/:n/', 'product', 'show'),
-    new Route('/page/:id/', 'page', 'show'),
 
     // Этап V, часть 1: проверка модели для таблицы page.
-    // Конкретный маршрут размещён перед параметрическим /page/:id/.
     new Route('/page-model-test/', 'page', 'test'),
+
+    // Этап V, часть 2: страницы из таблицы pages.
+    new Route('/pages/', 'page', 'all'),
+    new Route('/page/:id/', 'page', 'one'),
 ];
